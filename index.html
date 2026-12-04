@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3학년 2학기 수업을 마치며</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/moonspam/NanumSquare@2.0/nanumsquare.css">
+<style>
+:root{color-scheme:light;--ink:#321d40;--accent:#70267b;--line:#ded0e8;--soft:#f5ebfb}
+*{box-sizing:border-box}body{margin:0;background:#faf7fc;color:var(--ink);font:17px/1.6 NanumSquare,'Malgun Gothic',sans-serif}
+main{max-width:1120px;margin:42px auto;padding:0 24px 36px}h1,h2,h3,p{margin-top:0}h1{font-size:clamp(32px,4.5vw,61px);line-height:1.2;letter-spacing:-.045em}h2{font-size:34px;line-height:1.25}
+button,input,textarea{font:inherit}button,.button{border:1px solid var(--accent);border-radius:12px;padding:10px 24px;background:var(--accent);color:white;font-weight:800;cursor:pointer;text-decoration:none;display:inline-block}
+button.secondary{background:white;color:var(--accent)}button:disabled{opacity:.6;cursor:wait}:focus-visible{outline:3px solid #9658b6;outline-offset:3px}
+.cover,.panel{border:1px solid var(--line);border-radius:24px;background:white;padding:32px}.cover{background:linear-gradient(120deg,#f8edff,#ead8f6);min-height:440px;display:grid;align-items:center;grid-template-columns:2fr 1fr;gap:20px;padding:clamp(24px,5vw,66px)}
+.cover p{max-width:640px}.art{position:relative;height:250px;color:#9758b2;font-size:115px;line-height:1}.art span{position:absolute}.art span:nth-child(1){top:0;left:7%}.art span:nth-child(2){right:0;bottom:0;color:#b881ce}.art span:nth-child(3){left:0;bottom:0;font-size:72px}
+.step{display:flex;justify-content:space-between;gap:12px;align-items:baseline}.step h2{margin-bottom:12px}progress{width:100%;height:12px;accent-color:var(--accent);margin-bottom:22px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:22px}.activity-grid{grid-template-columns:1fr 1fr}.card{min-width:0;border:1px solid var(--line);border-radius:16px;padding:19px;margin:0 0 16px;background:white}.card label.title,.card legend{font-weight:800;display:block;margin-bottom:8px}.card legend{padding:0 5px}
+textarea,input[type=text]{display:block;width:100%;border:1px solid #a98eb7;border-radius:9px;padding:10px 12px;color:inherit;background:white}textarea{min-height:105px;resize:vertical}.activity-grid textarea{min-height:180px}
+.choice{display:flex;align-items:baseline;gap:8px;border:1px solid var(--line);border-radius:8px;padding:4px 8px;margin:4px 0;cursor:pointer}.choice:has(:checked){background:var(--soft);border-color:#9465a5}.choice input{accent-color:var(--accent)}.rating{display:flex;gap:8px;flex-wrap:wrap}.rating .choice{flex:1;justify-content:center}
+small{color:#654c72}nav{display:flex;justify-content:space-between;gap:12px;margin-top:18px}.alert{color:#992641;min-height:1.5em;white-space:pre-wrap}.note{font-size:15px}.center{text-align:center}[hidden]{display:none!important}
+@media(max-width:750px){main{margin:20px auto}.grid,.cover{grid-template-columns:1fr}.art{display:none}.panel{padding:18px}}
+</style>
+<main>
+  <section id="cover" class="cover">
+    <div><h1>3학년 2학기<br>수업을 마치며</h1>
+    <p>2학기 수학 수업을 돌아보고 이야기를 남겨 주세요.</p>
+  <p class="note">응답 원본은 국효쌤만 봅니다. 후배에게 전할 답변은 공유에 동의한 경우에만 이름 없이 일부 소개할 수 있습니다.</p>
+    <p id="file-notice" class="alert" hidden>이 화면은 파일로 열려 있어 응답을 저장할 수 없습니다. 제출하려면 선생님이 배포한 설문 주소로 접속해 주세요.</p>
+    <button id="start">설문 시작</button></div>
+    <div class="art" aria-hidden="true"><span>△</span><span>◠</span><span>◇</span></div>
+  </section>
+  <section id="survey" class="panel" hidden>
+    <div class="step"><h2 id="heading" tabindex="-1"></h2><strong id="step"></strong></div>
+    <progress id="progress" max="4" value="1" aria-label="설문 진행 단계"></progress>
+    <form id="form" novalidate>
+      <div id="pages"></div>
+      <p id="error" class="alert" role="alert"></p>
+      <nav><button type="button" id="back" class="secondary">이전</button><button type="submit" id="next">다음</button></nav>
+    </form>
+  </section>
+  <section id="done" class="panel center" hidden><h2 tabindex="-1">응답을 제출했습니다</h2><p>참여해 줘서 고마워요!</p></section>
+</main>
+<script>
+const titles = ['나의 수업 돌아보기','기억에 남은 활동과 문제','국효쌤 수업에 바라는 점','후배에게, 그리고 국효쌤에게'];
+const q = [
+  null,'학번과 이름을 적어 주세요.',
+  '2학기를 돌아봤을 때 나의 수업 태도는 어땠나요?',
+  '2학기 때 했던 활동 중 가장 기억에 남는 활동은 무엇인가요?',
+  '그 활동이 가장 기억에 남는 이유는 무엇인가요?',
+  '수업 시간에 풀었거나 프린트 또는 시험에 나왔던 문제 중 가장 기억에 남는 문제는 무엇인가요?',
+  '그 문제가 가장 기억에 남는 이유는 무엇인가요?',
+  '2학기 수학 수업에서 어떤 활동이나 설명이 개념을 이해하는 데 가장 도움이 됐나요? 구체적인 장면이 떠오르면 함께 적어 주세요.',
+  '2학기 수학 수업 만족도를 1~5점으로 표시하고, 그 점수를 준 이유를 적어 주세요.',
+  '국효쌤 수업의 장점은 무엇인가요? 그렇게 생각한 이유도 적어 주세요.',
+  '국효쌤 수업에서 고쳐졌으면 하는 점이 있다면 적어 주세요.',
+  '내년에 국효쌤 수업을 들을 후배에게 알려주고 싶은, 다른 과목과 구별되는 국효쌤 수업만의 특징은 무엇인가요?',
+  '국효쌤 수업에서는 이런 것들을 지켜야 합니다.',
+  '국효쌤은 이런 행동을 좋아하십니다.',
+  '국효쌤은 이런 행동을 싫어하십니다.',
+  '내년에 국효쌤 수업을 들을 후배 학생들에게 조언 한마디 남겨 주세요.',
+  '일 년 동안 수고 많았습니다! 마지막으로 하고 싶은 말이 있다면 남겨 주세요. 혼자 조용히 읽겠습니다.'
+];
+const activities = ['교과서 모둠별 문제풀이','증명 문제 모둠별 풀이 후 설명하기','침팬지와 대결하는 통계 퀴즈','상관관계로 주식 투자 전략 짜기','방탈출 게임','사계몬스터','합결'];
+const byId = id => document.getElementById(id);
+const openedAsFile = location.protocol === 'file:';
+byId('file-notice').hidden = !openedAsFile;
+const field = (n, help='') => `<div class="card"><label class="title" for="q${n}">${n}. ${q[n]}${n===16?' (선택)':''}</label>${help?'<p class="note">'+help+'</p>':''}<textarea id="q${n}" name="q${n}" ${n!==16?'required aria-describedby="count'+n+'"':''} maxlength="4000"></textarea>${n!==16?'<small id="count'+n+'">공백 제외 0자 · 최소 10자</small>':''}</div>`;
+const choice = (name,value,label) => `<label class="choice"><input type="radio" name="${name}" value="${value}" required> ${label}</label>`;
+const pages = [
+  `<div class="card"><h3>1. ${q[1]}</h3><div class="grid"><label>학번<input type="text" name="student_id" inputmode="numeric" maxlength="5" placeholder="예시 30101" required></label><label>이름<input type="text" name="name" maxlength="40" required></label></div></div>`+field(2),
+  `<div class="grid activity-grid"><fieldset class="card"><legend>3. ${q[3]}</legend>${activities.map(a=>choice('activity',a,a)).join('')}</fieldset>${field(4)}</div>`+field(5,'문제 전체가 기억나지 않으면 단원, 그림, 상황처럼 떠오르는 부분을 적어도 좋아요.')+field(6)+field(7),
+  `<fieldset class="card"><legend>8. ${q[8]}</legend><div class="rating">${[1,2,3,4,5].map(n=>choice('score',n,n+'점')).join('')}</div><label for="q8">점수를 준 이유</label><textarea id="q8" name="q8" maxlength="4000" required aria-describedby="count8"></textarea><small id="count8">공백 제외 0자 · 최소 10자</small></fieldset>`+field(9)+field(10,'고치고 싶은 점이 없다면, 지금 방식에서 계속 유지했으면 하는 점을 적어 주세요.'),
+  [11,12,13,14,15,16].map(n=>field(n)).join('')+`<fieldset class="card"><legend>후배에게 답변을 소개해도 될까요?</legend><p>국효쌤이 11~15번 답변 중 일부를 골라 학번과 이름을 빼고 내년 후배들에게 소개할 수 있습니다. 동의하지 않아도 정상 제출되며, 답변은 국효쌤이 읽습니다.</p>${choice('consent','yes','동의합니다')}${choice('consent','no','동의하지 않습니다')}</fieldset>`
+];
+byId('pages').innerHTML=pages.map((p,i)=>`<div id="page${i}" hidden>${p}</div>`).join('');
+const form=byId('form');
+const requestId=crypto.randomUUID();
+const count = value => [...value.replace(/\s/gu,'')].length;
+let current=0;
+function show(index) {
+  current=index;
+  pages.forEach((_,i)=>byId('page'+i).hidden=i!==index);
+  byId('heading').textContent=titles[index];
+  byId('step').textContent=(index+1)+' / 4';
+  byId('progress').value=index+1;
+  byId('next').textContent=index===3?'제출하기':'다음';
+  byId('error').textContent='';
+  byId('heading').focus();
+  window.scrollTo(0,0);
+}
+byId('start').onclick=()=>{byId('cover').hidden=true;byId('survey').hidden=false;show(0)};
+byId('back').onclick=()=>{if(current>0){show(current-1);return}byId('survey').hidden=true;byId('cover').hidden=false;byId('start').focus()};
+form.addEventListener('input',({target})=>{
+  if(target.matches('textarea[required]')) byId('count'+target.id.slice(1)).textContent='공백 제외 '+count(target.value)+'자 · 최소 10자';
+});
+form.onsubmit=async event=>{
+  event.preventDefault();
+  const data=Object.fromEntries(new FormData(form));
+  for(const input of byId('page'+current).querySelectorAll('[required]')){
+    const value=(data[input.name]||'').trim();
+    let message=value?'':'필수 항목에 답해 주세요.';
+    if(input.matches('textarea')&&count(value)<10) message='공백을 제외하고 10자 이상 적어 주세요.';
+    if(input.name==='student_id'&&!/^30[1-5](0[1-9]|1[0-9]|2[0-2])$/.test(value)) message='학번은 30101 형식으로 입력해 주세요. 1~5반, 01~22번까지 입력할 수 있어요.';
+    if(message){byId('error').textContent=message;input.focus();return}
+  }
+  if(current<3){show(current+1);return}
+  if(openedAsFile){
+    byId('error').textContent='파일로 연 화면에서는 제출할 수 없습니다. 작성한 내용을 복사해 둔 뒤, 선생님이 배포한 설문 주소에서 제출해 주세요.';
+    return;
+  }
+  byId('next').disabled=true;byId('back').disabled=true;byId('error').textContent='';
+  try{
+    const response=await fetch('/api/responses',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...data,request_id:requestId})});
+    if(!response.headers.get('Content-Type')?.includes('application/json')){
+      byId('error').textContent='이 주소에서 제출 서버에 연결할 수 없습니다. 작성한 답변을 보관하고 선생님께 설문 주소를 확인해 주세요.';
+      return;
+    }
+    const result=await response.json();
+    if(!response.ok||result.ok!==true){
+      byId('error').textContent=result.error||'제출하지 못했습니다. 다시 시도해 주세요.';
+      return;
+    }
+    form.reset();byId('survey').hidden=true;byId('done').hidden=false;byId('done').querySelector('h2').focus();window.scrollTo(0,0);
+  }catch{byId('error').textContent='설문 서버에 연결할 수 없습니다. 답변은 이 화면에 남아 있으니, 연결을 확인한 뒤 페이지를 닫지 말고 다시 제출해 주세요.'}
+  finally{byId('next').disabled=false;byId('back').disabled=false}
+};
+</script>
